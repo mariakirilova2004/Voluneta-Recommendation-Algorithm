@@ -1,0 +1,16 @@
+experiment,seed,model,test_count,mae,rmse,mae_rating_scale,rmse_rating_scale
+Experiment 2 - Strongly Nonlinear,1,Mean Rating Baseline,150,0.128954,0.157204,1.160590,1.414833
+Experiment 2 - Strongly Nonlinear,1,Linear Score Baseline,150,0.065131,0.079505,0.586176,0.715541
+Experiment 2 - Strongly Nonlinear,1,Neural Network,150,0.047078,0.058027,0.423700,0.522246
+Experiment 2 - Strongly Nonlinear,7,Mean Rating Baseline,150,0.132148,0.160015,1.189333,1.440139
+Experiment 2 - Strongly Nonlinear,7,Linear Score Baseline,150,0.064764,0.081599,0.582873,0.734395
+Experiment 2 - Strongly Nonlinear,7,Neural Network,150,0.042483,0.053154,0.382351,0.478387
+Experiment 2 - Strongly Nonlinear,42,Mean Rating Baseline,150,0.120343,0.153584,1.083086,1.382253
+Experiment 2 - Strongly Nonlinear,42,Linear Score Baseline,150,0.065039,0.081649,0.585347,0.734840
+Experiment 2 - Strongly Nonlinear,42,Neural Network,150,0.045201,0.056514,0.406805,0.508629
+Experiment 2 - Strongly Nonlinear,123,Mean Rating Baseline,150,0.136542,0.172496,1.228876,1.552460
+Experiment 2 - Strongly Nonlinear,123,Linear Score Baseline,150,0.072383,0.089498,0.651446,0.805485
+Experiment 2 - Strongly Nonlinear,123,Neural Network,150,0.048140,0.061469,0.433256,0.553221
+Experiment 2 - Strongly Nonlinear,2026,Mean Rating Baseline,150,0.123418,0.157899,1.110762,1.421094
+Experiment 2 - Strongly Nonlinear,2026,Linear Score Baseline,150,0.062466,0.078919,0.562197,0.710268
+Experiment 2 - Strongly Nonlinear,2026,Neural Network,150,0.047661,0.058050,0.428947,0.522447

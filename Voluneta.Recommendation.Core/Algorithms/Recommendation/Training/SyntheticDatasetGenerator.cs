@@ -6,10 +6,21 @@ namespace Voluneta.Recommendation.Core.Algorithms.Recommendation.Training
     {
         public static TrainingDataset Generate(int count, int seed = 42, double noise = 0.05)
         {
+            return Generate(count, SyntheticTargetGenerator.CalculateScore, seed, noise);
+        }
+
+        // Overload used by Experiment 2 (and any future experiment) to reuse the exact same
+        // feature distributions, noise process, and rating rounding/normalization as Experiment 1,
+        // while swapping in a different target-scoring function. Experiment 1 keeps using the
+        // single-parameter Generate overload above, so its behavior is unchanged.
+        public static TrainingDataset Generate(int count, Func<RecommendationFeatureVector, double> targetFunction, int seed = 42, double noise = 0.05)
+        {
             if(count <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(count), "Count must be positive");
             }
+
+            ArgumentNullException.ThrowIfNull(targetFunction);
 
             if(!double.IsFinite(noise) || noise < 0 || noise > 1)
             {
@@ -41,7 +52,7 @@ namespace Voluneta.Recommendation.Core.Algorithms.Recommendation.Training
                     ColleagueMatch = GenerateColleagueMatch(random)
                 };
 
-                double score = SyntheticTargetGenerator.CalculateScore(features);
+                double score = targetFunction(features);
 
                 double noiseValue = (random.NextDouble() * 2 - 1) * noise;
 

@@ -13,6 +13,11 @@ builder.Services.AddSingleton<Voluneta_Recommendation_Algorithm.DemoData.DemoRec
 // no controllers/UI are wired up yet for this service.
 builder.Services.AddSingleton<Voluneta_Recommendation_Algorithm.DemoData.DemoAllocationComparisonService>();
 
+// Experiment 1/2 evaluation dashboard (read-only). Loads pre-generated CSV artifacts from
+// ExperimentResults/; never retrains models or regenerates artifacts at startup or per-request.
+builder.Services.AddSingleton(sp =>
+    new Voluneta_Recommendation_Algorithm.DemoData.NeuralEvaluationArtifactLoader(sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath));
+
 var app = builder.Build();
 
 // Minimal startup validation: load the pre-trained model and confirm a sample prediction

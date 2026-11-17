@@ -1,0 +1,174 @@
+@model NeuralEvaluationViewModel
+@{
+    ViewData["Title"] = "Neural Evaluation";
+    ViewData["ActivePage"] = "NeuralEvaluation";
+    Layout = "_DemoLayout";
+}
+
+<section class="demo-hero">
+    <h1 class="mb-2" style="font-weight: var(--font-weight-bold);">Neural Network Evaluation Dashboard</h1>
+    <p class="demo-intro mb-0">
+        Synthetic evaluation results only &mdash; this page compares the Mean Rating Baseline, the learned
+        Linear Score Baseline, and the custom 8&rarr;16&rarr;8&rarr;1 Neural Network on <strong>synthetic</strong>
+        target functions. It is a scientific evaluation dashboard, not a second production recommendation model.
+        <strong>/Demo/Recommendations</strong> still uses the single trained production model.
+    </p>
+</section>
+
+<div class="demo-select-row mb-4">
+    <h5 class="mb-3 demo-panel-title" style="color: var(--secondary-color);">
+        <i class="bi bi-collection me-2" style="color: var(--primary-color);"></i>Experiment
+    </h5>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <a asp-controller="Demo" asp-action="NeuralEvaluation" asp-route-experiment="experiment1"
+               class="demo-scenario-card w-100 h-100 text-start d-block text-decoration-none@(Model.SelectedExperiment == "experiment1" ? " active" : "")">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="demo-scenario-title">Experiment 1 &mdash; Original Synthetic Target</span>
+                    @if (Model.SelectedExperiment == "experiment1")
+                    {
+                        <span class="demo-scenario-badge"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+                    }
+                </div>
+                <p class="demo-scenario-description mb-1">Mostly linear synthetic target with one interaction term.</p>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a asp-controller="Demo" asp-action="NeuralEvaluation" asp-route-experiment="experiment2"
+               class="demo-scenario-card w-100 h-100 text-start d-block text-decoration-none@(Model.SelectedExperiment == "experiment2" ? " active" : "")">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="demo-scenario-title">Experiment 2 &mdash; Strongly Nonlinear Synthetic Target</span>
+                    @if (Model.SelectedExperiment == "experiment2")
+                    {
+                        <span class="demo-scenario-badge"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+                    }
+                </div>
+                <p class="demo-scenario-description mb-1">Target dominated by pairwise feature-interaction terms.</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="demo-select-row mb-4">
+    <h5 class="mb-2 demo-panel-title" style="color: var(--secondary-color);">@Model.ExperimentTitle</h5>
+    <p class="small mb-0"><i class="bi bi-calculator me-1"></i>Target formula: <code>@Model.TargetFormula</code></p>
+</div>
+
+@if (!Model.ArtifactsFound)
+{
+    <div class="alert alert-warning" role="alert">
+        @Model.ArtifactsMissingMessage
+    </div>
+}
+else
+{
+    <div class="demo-select-row mb-4">
+        <h5 class="mb-3 demo-panel-title" style="color: var(--secondary-color);">
+            <i class="bi bi-bar-chart-line me-2" style="color: var(--primary-color);"></i>Model Comparison (synthetic evaluation results)
+        </h5>
+
+        <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Runs</th>
+                        <th>Mean MAE</th>
+                        <th>Std MAE</th>
+                        <th>Mean RMSE</th>
+                        <th>Std RMSE</th>
+                        <th>Mean MAE (1-10 scale)</th>
+                        <th>Mean RMSE (1-10 scale)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var summaryRow in Model.Summary)
+                    {
+                        <tr>
+                            <td><strong>@summaryRow.ModelName</strong></td>
+                            <td>@summaryRow.Runs</td>
+                            <td>@summaryRow.MeanMAE.ToString("F4")</td>
+                            <td>@summaryRow.StdMAE.ToString("F4")</td>
+                            <td>@summaryRow.MeanRMSE.ToString("F4")</td>
+                            <td>@summaryRow.StdRMSE.ToString("F4")</td>
+                            <td>@summaryRow.MeanMAERatingScale.ToString("F4")</td>
+                            <td>@summaryRow.MeanRMSERatingScale.ToString("F4")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mb-3" style="max-width: 720px;">
+            <canvas id="modelComparisonChart" height="260"></canvas>
+        </div>
+
+        <p class="demo-comparison-note small mb-0">
+            <i class="bi bi-info-circle me-1"></i>@Model.Interpretation
+        </p>
+    </div>
+
+    <div class="demo-select-row mb-4">
+        <details>
+            <summary class="demo-panel-title" style="cursor: pointer; color: var(--secondary-color);">
+                <i class="bi bi-table me-2" style="color: var(--primary-color);"></i>Per-seed results (expand)
+            </summary>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Seed</th>
+                            <th>Model</th>
+                            <th>Test Count</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>MAE (1-10 scale)</th>
+                            <th>RMSE (1-10 scale)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var run in Model.Runs)
+                        {
+                            <tr>
+                                <td>@run.Seed</td>
+                                <td>@run.ModelName</td>
+                                <td>@run.TestCount</td>
+                                <td>@run.MAE.ToString("F4")</td>
+                                <td>@run.RMSE.ToString("F4")</td>
+                                <td>@run.MAERatingScale.ToString("F4")</td>
+                                <td>@run.RMSERatingScale.ToString("F4")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.ArtifactsFound)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Summary.Select(s => s.ModelName)));
+            const maeData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Summary.Select(s => s.MeanMAE)));
+            const rmseData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Summary.Select(s => s.MeanRMSE)));
+
+            new Chart(document.getElementById('modelComparisonChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Mean MAE (normalized)', data: maeData, backgroundColor: 'rgba(54, 162, 235, 0.6)' },
+                        { label: 'Mean RMSE (normalized)', data: rmseData, backgroundColor: 'rgba(255, 99, 132, 0.6)' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        </script>
+    }
+}

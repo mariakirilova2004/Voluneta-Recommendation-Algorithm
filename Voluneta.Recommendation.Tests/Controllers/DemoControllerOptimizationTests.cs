@@ -15,7 +15,8 @@ namespace Voluneta.Recommendation.Tests.Controllers
             var modelProvider = new DemoModelProvider(FindModelArtifactsRoot());
             var service = new DemoRecommendationService(modelProvider);
             var comparisonService = new DemoAllocationComparisonService(service);
-            return new DemoController(service, comparisonService);
+            var neuralEvaluationArtifactLoader = new NeuralEvaluationArtifactLoader(FindModelArtifactsRoot());
+            return new DemoController(service, comparisonService, neuralEvaluationArtifactLoader);
         }
 
         private static string FindModelArtifactsRoot()

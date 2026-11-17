@@ -15,13 +15,30 @@ namespace Voluneta_Recommendation_Algorithm.Controllers
 
         private readonly DemoRecommendationService recommendationService;
         private readonly DemoAllocationComparisonService comparisonService;
+        private readonly NeuralEvaluationArtifactLoader neuralEvaluationArtifactLoader;
 
         public DemoController(
             DemoRecommendationService recommendationService,
-            DemoAllocationComparisonService comparisonService)
+            DemoAllocationComparisonService comparisonService,
+            NeuralEvaluationArtifactLoader neuralEvaluationArtifactLoader)
         {
             this.recommendationService = recommendationService;
             this.comparisonService = comparisonService;
+            this.neuralEvaluationArtifactLoader = neuralEvaluationArtifactLoader;
+        }
+
+        // Read-only evaluation dashboard for Experiment 1/2 synthetic model comparisons.
+        // Loads pre-generated CSV artifacts only; does not retrain any model or affect
+        // /Demo/Recommendations or /Demo/Optimization in any way.
+        [HttpGet]
+        public IActionResult NeuralEvaluation(string? experiment)
+        {
+            string selected = string.Equals(experiment, "experiment2", StringComparison.OrdinalIgnoreCase)
+                ? "experiment2"
+                : "experiment1";
+
+            var model = neuralEvaluationArtifactLoader.Load(selected);
+            return View(model);
         }
 
         private static IReadOnlyList<VolunteerOptionViewModel> GetVolunteerOptions() =>

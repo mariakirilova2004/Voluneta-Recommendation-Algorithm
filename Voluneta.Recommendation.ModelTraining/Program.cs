@@ -24,6 +24,24 @@ if (args.Length > 0 && args[0] == "evaluate")
     return;
 }
 
+// Experiment 2: same thing as "evaluate" but scores samples with the nonlinear target
+// function instead, and writes to separate nonlinear_evaluation_* files so it doesn't
+// clobber the Experiment 1 results.
+if (args.Length > 0 && args[0] == "evaluate-nonlinear")
+{
+    string nonlinearOutputDirectory = Path.GetFullPath(args.Length > 1 ? args[1] : "ExperimentResults");
+
+    var (nonlinearRuns, nonlinearSummary) = NonlinearEvaluationReportGenerator.GenerateAndSave(nonlinearOutputDirectory);
+
+    Console.WriteLine($"Evaluated {nonlinearRuns.Count} runs across {nonlinearSummary.Count} models (Experiment 2 - Strongly Nonlinear).");
+    foreach (var model in nonlinearSummary)
+    {
+        Console.WriteLine($"{model.ModelName}: MeanMAE={model.MeanMAE:F4} (StdMAE={model.StdMAE:F4}), MeanRMSE={model.MeanRMSE:F4} (StdRMSE={model.StdRMSE:F4})");
+    }
+    Console.WriteLine($"Results written to: {nonlinearOutputDirectory}");
+    return;
+}
+
 // Reproducible evaluation: compares MinCostMaxFlowPriorityAllocator and GreedyPriorityAllocator
 // (Algorithm 2) on identical constructed candidate/capacity/threshold scenarios, and exports
 // CSV/Markdown artifacts into ExperimentResults/. Does not modify either allocator.

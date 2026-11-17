@@ -10,7 +10,15 @@ namespace Voluneta.Recommendation.Core.Algorithms.Recommendation.Experiments
     {
         public static IReadOnlyList<EvaluationResult> Run(int sampleCount = 1000, int seed = 42, double neuralLearningRate = 0.01, int neuralMaxEpochs = 200, bool neuralUseEarlyStopping = true)
         {
-            TrainingDataset dataset = SyntheticDatasetGenerator.Generate(sampleCount, seed: seed);
+            return Run(SyntheticTargetGenerator.CalculateScore, sampleCount, seed, neuralLearningRate, neuralMaxEpochs, neuralUseEarlyStopping);
+        }
+
+        // Reused by Experiment 2 (NonlinearModelComparisonExperiment) to run the identical
+        // pipeline (same split ratios, baselines, neural architecture/training settings, and
+        // evaluation) against a different synthetic target function.
+        public static IReadOnlyList<EvaluationResult> Run(Func<RecommendationFeatureVector, double> targetFunction, int sampleCount = 1000, int seed = 42, double neuralLearningRate = 0.01, int neuralMaxEpochs = 200, bool neuralUseEarlyStopping = true)
+        {
+            TrainingDataset dataset = SyntheticDatasetGenerator.Generate(sampleCount, targetFunction, seed: seed);
             DatasetSplit split = DatasetSplitter.Split(dataset, seed: seed);
 
             var meanBaseline = new MeanRatingBaseline();

@@ -26,7 +26,8 @@ namespace Voluneta.Recommendation.Tests.Controllers
             var modelProvider = new DemoModelProvider(directory.FullName);
             var service = new DemoRecommendationService(modelProvider);
             var comparisonService = new DemoAllocationComparisonService(service);
-            return new DemoController(service, comparisonService);
+            var neuralEvaluationArtifactLoader = new NeuralEvaluationArtifactLoader(directory.FullName);
+            return new DemoController(service, comparisonService, neuralEvaluationArtifactLoader);
         }
 
         private const string VolunteerId = "V1";
