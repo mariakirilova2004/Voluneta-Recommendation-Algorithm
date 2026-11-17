@@ -1,0 +1,4 @@
+model,runs,mean_mae,std_mae,mean_rmse,std_rmse,mean_mae_rating_scale,mean_rmse_rating_scale
+Mean Rating Baseline,5,0.128281,0.006525,0.160240,0.007233,1.154530,1.442156
+Linear Score Baseline,5,0.065956,0.003756,0.082234,0.004241,0.593608,0.740106
+Neural Network,5,0.046112,0.002315,0.057443,0.003007,0.415012,0.516986
