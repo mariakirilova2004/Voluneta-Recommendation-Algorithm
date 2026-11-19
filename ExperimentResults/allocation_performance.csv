@@ -1,0 +1,15 @@
+scenario,seed,volunteer_count,cause_count,candidate_pair_count,eligible_candidate_pair_count,vertex_count,forward_edge_count,flow_count,fve,threshold,algorithm,repetitions,median_ms,mean_ms,min_ms,prioritized_count
+Small (10 volunteers x 5 causes),11,10,5,27,12,14,24,5,1680,0.50,Min-Cost Max-Flow,5,0.1950,0.2129,0.1695,5
+Small (10 volunteers x 5 causes),11,10,5,27,12,14,24,5,1680,0.50,Greedy,5,0.0271,0.0256,0.0148,4
+Medium (25 volunteers x 10 causes),22,25,10,106,53,35,86,22,66220,0.50,Min-Cost Max-Flow,5,2.0920,3.1493,1.9444,22
+Medium (25 volunteers x 10 causes),22,25,10,106,53,35,86,22,66220,0.50,Greedy,5,0.0655,0.0679,0.0652,17
+Large (50 volunteers x 15 causes),33,50,15,287,152,65,215,41,572975,0.50,Min-Cost Max-Flow,5,4.4978,4.5289,4.3539,41
+Large (50 volunteers x 15 causes),33,50,15,287,152,65,215,41,572975,0.50,Greedy,5,0.2664,0.2611,0.2430,35
+Extra Large (100 volunteers x 20 causes),44,100,20,685,319,120,437,77,4037880,0.50,Min-Cost Max-Flow,5,9.7154,10.0954,9.6079,77
+Extra Large (100 volunteers x 20 causes),44,100,20,685,319,120,437,77,4037880,0.50,Greedy,5,0.4227,0.4244,0.4023,72
+XXL (250 volunteers x 30 causes),55,250,30,1514,777,269,1044,144,40440384,0.50,Min-Cost Max-Flow,5,31.5425,31.8090,31.2733,144
+XXL (250 volunteers x 30 causes),55,250,30,1514,777,269,1044,144,40440384,0.50,Greedy,5,1.2265,3.9749,1.2206,144
+XXXL (500 volunteers x 40 causes),66,500,40,2394,1235,508,1741,208,183961024,0.50,Min-Cost Max-Flow,5,57.1284,57.2280,55.8586,208
+XXXL (500 volunteers x 40 causes),66,500,40,2394,1235,508,1741,208,183961024,0.50,Greedy,5,0.9596,6.2250,0.9041,208
+Massive (1000 volunteers x 50 causes),77,1000,50,3937,2017,927,2942,331,902714454,0.50,Min-Cost Max-Flow,5,145.2111,149.4718,141.0732,331
+Massive (1000 volunteers x 50 causes),77,1000,50,3937,2017,927,2942,331,902714454,0.50,Greedy,5,1.4173,1.4130,1.3855,331

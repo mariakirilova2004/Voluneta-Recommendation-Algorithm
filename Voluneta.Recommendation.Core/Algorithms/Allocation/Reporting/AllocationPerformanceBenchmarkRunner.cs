@@ -20,13 +20,21 @@ namespace Voluneta.Recommendation.Core.Algorithms.Allocation.Reporting
     }
 
     // Timing results (in milliseconds) for one algorithm on one scenario, over several measured
-    // repetitions, plus context (candidate edge count, prioritized volunteer count).
+    // repetitions, plus context (candidate edge count, prioritized volunteer count) and the
+    // exact graph complexity metrics for the flow graph MinCostMaxFlowPriorityAllocator builds
+    // for this scenario (same values on both algorithm rows, since they describe the MCMF
+    // workload, not the greedy algorithm's own work).
     public sealed record AllocationPerformanceRow(
         string ScenarioName,
         int Seed,
         int VolunteerCount,
         int CauseCount,
         int CandidateEdgeCount,
+        int EligibleCandidateEdgeCount,
+        int VertexCount,
+        int ForwardEdgeCount,
+        int FlowCount,
+        long Fve,
         double Threshold,
         string AlgorithmName,
         int Repetitions,
@@ -49,12 +57,34 @@ namespace Voluneta.Recommendation.Core.Algorithms.Allocation.Reporting
 
         public static IReadOnlyList<AllocationPerformanceScenario> BuildScenarios()
         {
+            return [.. BuildCoreScenarios(), .. BuildLargeScaleScenarios()];
+        }
+
+        // The original four scenarios (10x5, 25x10, 50x15, 100x20). Kept unchanged so earlier
+        // measurements/tests stay comparable.
+        public static IReadOnlyList<AllocationPerformanceScenario> BuildCoreScenarios()
+        {
             return
             [
                 BuildScenario("Small (10 volunteers x 5 causes)", seed: 11, volunteerCount: 10, causeCount: 5, edgeProbability: 0.6, minCapacity: 1, maxCapacity: 3),
                 BuildScenario("Medium (25 volunteers x 10 causes)", seed: 22, volunteerCount: 25, causeCount: 10, edgeProbability: 0.5, minCapacity: 1, maxCapacity: 4),
                 BuildScenario("Large (50 volunteers x 15 causes)", seed: 33, volunteerCount: 50, causeCount: 15, edgeProbability: 0.4, minCapacity: 1, maxCapacity: 5),
                 BuildScenario("Extra Large (100 volunteers x 20 causes)", seed: 44, volunteerCount: 100, causeCount: 20, edgeProbability: 0.35, minCapacity: 1, maxCapacity: 6)
+            ];
+        }
+
+        // Larger scenarios added to look at scalability beyond 100 volunteers. Edge probability
+        // is lowered as volunteer/cause counts grow so the candidate pool stays computationally
+        // manageable (a fully dense matrix at 1000 volunteers would be unnecessarily large), while
+        // cause/capacity counts grow so the flow graph still has a meaningful number of causes to
+        // route through.
+        public static IReadOnlyList<AllocationPerformanceScenario> BuildLargeScaleScenarios()
+        {
+            return
+            [
+                BuildScenario("XXL (250 volunteers x 30 causes)", seed: 55, volunteerCount: 250, causeCount: 30, edgeProbability: 0.20, minCapacity: 1, maxCapacity: 8),
+                BuildScenario("XXXL (500 volunteers x 40 causes)", seed: 66, volunteerCount: 500, causeCount: 40, edgeProbability: 0.12, minCapacity: 1, maxCapacity: 10),
+                BuildScenario("Massive (1000 volunteers x 50 causes)", seed: 77, volunteerCount: 1000, causeCount: 50, edgeProbability: 0.08, minCapacity: 1, maxCapacity: 12)
             ];
         }
 
@@ -107,8 +137,24 @@ namespace Voluneta.Recommendation.Core.Algorithms.Allocation.Reporting
 
             foreach (var scenario in scenarios)
             {
-                rows.Add(BenchmarkAlgorithm(scenario, "Min-Cost Max-Flow", (candidates, capacities) => MinCostMaxFlowAllocator.CalculatePriorities(candidates, capacities, Threshold)));
-                rows.Add(BenchmarkAlgorithm(scenario, "Greedy", (candidates, capacities) => GreedyAllocator.CalculatePriorities(candidates, capacities, Threshold)));
+                // Graph metrics (V, E, eligible pair count) are computed once, outside the timed
+                // section, from the same filtering rule the allocator uses internally.
+                var graphMetrics = AllocationGraphMetricsCalculator.Calculate(scenario.Candidates, scenario.Capacities, Threshold);
+
+                // F (actual flow/augmentation count) is the real MCMF prioritized-recommendation
+                // count, obtained from one untimed reference run (not an estimated max-flow value).
+                var mcmfReferenceResult = MinCostMaxFlowAllocator.CalculatePriorities(scenario.Candidates, CloneCapacities(scenario.Capacities), Threshold);
+                int flowCount = mcmfReferenceResult.PrioritizedCount;
+
+                checked
+                {
+                    long fve = (long)flowCount * graphMetrics.VertexCount * graphMetrics.ForwardEdgeCount;
+
+                    rows.Add(BenchmarkAlgorithm(scenario, "Min-Cost Max-Flow", graphMetrics, flowCount, fve,
+                        (candidates, capacities) => MinCostMaxFlowAllocator.CalculatePriorities(candidates, capacities, Threshold)));
+                    rows.Add(BenchmarkAlgorithm(scenario, "Greedy", graphMetrics, flowCount, fve,
+                        (candidates, capacities) => GreedyAllocator.CalculatePriorities(candidates, capacities, Threshold)));
+                }
             }
 
             return rows;
@@ -117,6 +163,9 @@ namespace Voluneta.Recommendation.Core.Algorithms.Allocation.Reporting
         private static AllocationPerformanceRow BenchmarkAlgorithm(
             AllocationPerformanceScenario scenario,
             string algorithmName,
+            AllocationGraphMetrics graphMetrics,
+            int flowCount,
+            long fve,
             Func<IReadOnlyList<RecommendationCandidate>, IReadOnlyList<CauseCapacity>, RecommendationPriorityResult> invoke)
         {
             // Warm-up run (JIT, caching) on a fresh capacity copy, outside measured timings.
@@ -150,6 +199,11 @@ namespace Voluneta.Recommendation.Core.Algorithms.Allocation.Reporting
                 scenario.VolunteerCount,
                 scenario.CauseCount,
                 scenario.CandidateEdgeCount,
+                graphMetrics.EligibleCandidatePairCount,
+                graphMetrics.VertexCount,
+                graphMetrics.ForwardEdgeCount,
+                flowCount,
+                fve,
                 Threshold,
                 algorithmName,
                 MeasuredRepetitions,

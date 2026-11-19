@@ -6,9 +6,9 @@ using Voluneta.Recommendation.Core.Algorithms.Recommendation.NeuralNetwork;
 using Voluneta.Recommendation.Core.Algorithms.Recommendation.Reporting;
 using Voluneta.Recommendation.Core.Algorithms.Recommendation.Training;
 
-// Reproducible evaluation: compares Mean Rating Baseline, Linear Score Baseline and the
-// Custom Neural Network across fixed seeds on synthetic data, and exports CSV/Markdown
-// artifacts into ExperimentResults/. Does not train or overwrite recommendation-model.json.
+// Compares Mean Rating Baseline, Linear Score Baseline and the Custom Neural Network on
+// synthetic data across a few fixed seeds, then writes CSV/Markdown results into
+// ExperimentResults/. Doesn't touch recommendation-model.json.
 if (args.Length > 0 && args[0] == "evaluate")
 {
     string outputDirectory = Path.GetFullPath(args.Length > 1 ? args[1] : "ExperimentResults");
@@ -42,9 +42,9 @@ if (args.Length > 0 && args[0] == "evaluate-nonlinear")
     return;
 }
 
-// Reproducible evaluation: compares MinCostMaxFlowPriorityAllocator and GreedyPriorityAllocator
-// (Algorithm 2) on identical constructed candidate/capacity/threshold scenarios, and exports
-// CSV/Markdown artifacts into ExperimentResults/. Does not modify either allocator.
+// Compares MinCostMaxFlowPriorityAllocator and GreedyPriorityAllocator (Algorithm 2) on the
+// same candidate/capacity/threshold scenarios, then writes CSV/Markdown results into
+// ExperimentResults/. Doesn't change either allocator.
 if (args.Length > 0 && args[0] == "allocation-evaluate")
 {
     string allocationOutputDirectory = Path.GetFullPath(args.Length > 1 ? args[1] : "ExperimentResults");
@@ -60,11 +60,10 @@ if (args.Length > 0 && args[0] == "allocation-evaluate")
     return;
 }
 
-// Reproducible performance benchmark: measures MinCostMaxFlowPriorityAllocator and
-// GreedyPriorityAllocator (Algorithm 2) on deterministic synthetic candidate pools of
-// increasing size, using Stopwatch with a warm-up run and 5 measured repetitions per
-// scenario/algorithm. Exports CSV/Markdown artifacts into ExperimentResults/. Does not
-// modify either allocator.
+// Algorithm 2 performance benchmark: times MinCostMaxFlowPriorityAllocator vs
+// GreedyPriorityAllocator on synthetic candidate pools of growing size (warm-up + 5 measured
+// runs each), and writes CSV/Markdown results into ExperimentResults/. Doesn't change either
+// allocator.
 if (args.Length > 0 && args[0] == "allocation-benchmark")
 {
     string benchmarkOutputDirectory = Path.GetFullPath(args.Length > 1 ? args[1] : "ExperimentResults");
@@ -74,7 +73,10 @@ if (args.Length > 0 && args[0] == "allocation-benchmark")
     Console.WriteLine($"Benchmarked {scenarios.Count} scenarios across 2 algorithms ({rows.Count} rows).");
     foreach (var row in rows)
     {
-        Console.WriteLine($"{row.ScenarioName} | {row.AlgorithmName}: edges={row.CandidateEdgeCount}, median={row.MedianMilliseconds:F4}ms, mean={row.MeanMilliseconds:F4}ms, min={row.MinMilliseconds:F4}ms, prioritized={row.PrioritizedVolunteerCount}");
+        Console.WriteLine($"{row.ScenarioName} | {row.AlgorithmName}: volunteers={row.VolunteerCount}, causes={row.CauseCount}, " +
+            $"pairs={row.CandidateEdgeCount}, eligiblePairs={row.EligibleCandidateEdgeCount}, V={row.VertexCount}, E={row.ForwardEdgeCount}, " +
+            $"F={row.FlowCount}, FVE={row.Fve}, median={row.MedianMilliseconds:F4}ms, mean={row.MeanMilliseconds:F4}ms, " +
+            $"min={row.MinMilliseconds:F4}ms, prioritized={row.PrioritizedVolunteerCount}");
     }
     Console.WriteLine($"Results written to: {benchmarkOutputDirectory}");
     return;
