@@ -144,7 +144,7 @@ From the repository root:
 dotnet run --project Voluneta-Optimization.csproj
 ```
 
-By default this launches at
+By default this launches at http://localhost:5169
 
 - **`/Demo/Recommendations`** — Algorithm 1 demo: pick a volunteer, see ranked causes with compatibility scores, edit the volunteer's profile, and compare original vs. edited recommendations.
 - **`/Demo/Optimization`** — Algorithm 2 demo: choose a score source (real neural network predictions or the constructed educational example), edit cause capacities and the minimum match threshold, and compare Min-Cost Max-Flow vs. Greedy side by side.
@@ -174,7 +174,7 @@ dotnet run -c Release -- allocation-evaluate ../ExperimentResults
 dotnet run -c Release -- allocation-benchmark ../ExperimentResults
 ```
 
-Omitting the output directory argument writes to `./ExperimentResults` relative to wherever `dotnet run` is invoked from (e.g. straight into `Voluneta.Recommendation.ModelTraining/ExperimentResults` if run from that project folder). **None of these three commands read, modify, or overwrite `ModelArtifacts/recommendation-model.json`.**
+Omitting the output directory argument writes to `./ExperimentResults` relative to wherever `dotnet run` is invoked from (e.g. straight into `Voluneta.Recommendation.ModelTraining/ExperimentResults` if run from that project folder). **None of these four commands read, modify, or overwrite `ModelArtifacts/recommendation-model.json`.**
 
 ### Running a prediction with an explicit model path
 
