@@ -7,7 +7,7 @@ This repository contains the Senior Thesis implementation for **Voluneta**, a co
 1. **Algorithm 1 — Neural Recommendation Model**: a custom feed-forward neural network that scores volunteer-cause compatibility.
 2. **Algorithm 2 — Priority Allocation**: a capacity-constrained assignment algorithm (Min-Cost Max-Flow) compared against a Greedy baseline.
 
-The project includes a working ASP.NET Core MVC demo, a console-based model training/evaluation tool, and an xUnit test suite (320 tests, all passing as of the last full validation pass — see [`ExperimentResults/final_validation_report.md`](ExperimentResults/final_validation_report.md)).
+The project includes a working ASP.NET Core MVC demo, a console-based model training/evaluation tool, and an xUnit test suite (344 tests, all passing as of the last full validation pass — see [`ExperimentResults/final_validation_report.md`](ExperimentResults/final_validation_report.md); the validation pass recorded 320 tests at the time it was run, with the suite subsequently growing to 344 tests).
 
 ---
 
@@ -103,7 +103,7 @@ Voluneta-Recommendation-Algorithm/
 ├── Voluneta.Recommendation.ModelTraining/         # Console app: training + evaluation/benchmark CLI commands
 │   └── Program.cs                                  # evaluate / allocation-evaluate / allocation-benchmark / predict / (default) train
 │
-└── Voluneta.Recommendation.Tests/                 # xUnit test suite (320 tests)
+└── Voluneta.Recommendation.Tests/                 # xUnit test suite (344 tests)
 	├── Recommendation/                             # Algorithm 1 tests (NeuralNetwork, Training, Evaluation, Baselines, Features)
 	├── Allocation/                                  # Algorithm 2 tests (allocators, graph, path finding, reporting)
 	├── Controllers/                                 # DemoController tests (recommendations + optimization)
@@ -130,7 +130,7 @@ From the repository root:
 # Build the whole solution in Release mode
 dotnet build "Voluneta-Optimization.slnx" -c Release
 
-# Run the full test suite (320 tests)
+# Run the full test suite (344 tests)
 dotnet test "Voluneta-Optimization.slnx" -c Release
 ```
 
@@ -141,14 +141,14 @@ dotnet test "Voluneta-Optimization.slnx" -c Release
 From the repository root:
 
 ```powershell
-cd Voluneta-Optimization
-dotnet run
+dotnet run --project Voluneta-Optimization.csproj
 ```
 
-By default this launches at `http://localhost:5169` (and `https://localhost:7139` with the `https` profile; see `Properties/launchSettings.json`). Then open:
+By default this launches at
 
 - **`/Demo/Recommendations`** — Algorithm 1 demo: pick a volunteer, see ranked causes with compatibility scores, edit the volunteer's profile, and compare original vs. edited recommendations.
 - **`/Demo/Optimization`** — Algorithm 2 demo: choose a score source (real neural network predictions or the constructed educational example), edit cause capacities and the minimum match threshold, and compare Min-Cost Max-Flow vs. Greedy side by side.
+- **`/Demo/NeuralEvaluation`** — Algorithm 1 evaluation viewer: displays the generated `evaluate` (Experiment 1) and `evaluate-nonlinear` (Experiment 2) results loaded from `ExperimentResults`, comparing the Mean Rating Baseline, Linear Score Baseline, and Neural Network.
 
 ---
 
@@ -162,10 +162,15 @@ cd Voluneta.Recommendation.ModelTraining
 # 1. Algorithm 1 evaluation: Mean Rating Baseline vs Linear Score Baseline vs Neural Network
 dotnet run -c Release -- evaluate ../ExperimentResults
 
-# 2. Algorithm 2 evaluation: Min-Cost Max-Flow vs Greedy across scenarios/thresholds
+# 2. Algorithm 1 evaluation, Experiment 2: same three models evaluated against a strongly
+#    nonlinear synthetic target function (NonlinearSyntheticTargetGenerator), to check how well
+#    each model recovers a harder, non-linear-in-the-features relationship
+dotnet run -c Release -- evaluate-nonlinear ../ExperimentResults
+
+# 3. Algorithm 2 evaluation: Min-Cost Max-Flow vs Greedy across scenarios/thresholds
 dotnet run -c Release -- allocation-evaluate ../ExperimentResults
 
-# 3. Algorithm 2 performance/scalability benchmark (Small/Medium/Large/Extra Large scenarios)
+# 4. Algorithm 2 performance/scalability benchmark (Small/Medium/Large/Extra Large scenarios)
 dotnet run -c Release -- allocation-benchmark ../ExperimentResults
 ```
 
@@ -187,16 +192,18 @@ dotnet run -c Release -- predict "../ModelArtifacts/recommendation-model.json"
 Two `ExperimentResults` folders exist in the repository, depending on where a command was run from. Nothing has been moved or duplicated on purpose — this reflects the two locations the CLI naturally writes to.
 
 **Repository root — `ExperimentResults/`** (checked-in reference artifacts):
-- [`neural_evaluation_runs.csv`](ExperimentResults/neural_evaluation_runs.csv) / [`neural_evaluation_summary.csv`](ExperimentResults/neural_evaluation_summary.csv) / [`neural_evaluation_report.md`](ExperimentResults/neural_evaluation_report.md) — Algorithm 1 evaluation (`evaluate`).
+- [`neural_evaluation_runs.csv`](ExperimentResults/neural_evaluation_runs.csv) / [`neural_evaluation_summary.csv`](ExperimentResults/neural_evaluation_summary.csv) / [`neural_evaluation_report.md`](ExperimentResults/neural_evaluation_report.md) — Algorithm 1 evaluation, Experiment 1 (`evaluate`).
+- [`nonlinear_evaluation_runs.csv`](ExperimentResults/nonlinear_evaluation_runs.csv) / [`nonlinear_evaluation_summary.csv`](ExperimentResults/nonlinear_evaluation_summary.csv) / [`nonlinear_evaluation_report.md`](ExperimentResults/nonlinear_evaluation_report.md) — Algorithm 1 evaluation, Experiment 2 (`evaluate-nonlinear`), the strongly nonlinear synthetic target.
 - [`allocation_evaluation.csv`](ExperimentResults/allocation_evaluation.csv) / [`allocation_evaluation_report.md`](ExperimentResults/allocation_evaluation_report.md) — Algorithm 2 evaluation (`allocation-evaluate`).
 - [`final_validation_report.md`](ExperimentResults/final_validation_report.md) — Step 14.4 final technical validation report (build, tests, CLI verification, model-file integrity check).
 
 **`Voluneta.Recommendation.ModelTraining/ExperimentResults/`** (produced when commands are run from that project folder):
 - `neural_evaluation_runs.csv`, `neural_evaluation_summary.csv`, `neural_evaluation_report.md`
+- `nonlinear_evaluation_runs.csv`, `nonlinear_evaluation_summary.csv`, `nonlinear_evaluation_report.md`
 - `allocation_evaluation.csv`, `allocation_evaluation_report.md`
 - `allocation_performance.csv`, `allocation_performance_report.md` — Algorithm 2 performance/scalability benchmark (`allocation-benchmark`).
 
-Re-running any of the three evaluation commands regenerates the CSV/Markdown files for that command in whichever output directory you point it at.
+Re-running any of the four evaluation commands regenerates the CSV/Markdown files for that command in whichever output directory you point it at.
 
 ---
 
